@@ -184,3 +184,15 @@ fun formatMs(ms: Long): String {
     val s = totalSec % 60L
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
+
+fun formatDurationCompact(ms: Long): String {
+    if (ms <= 0L) return "0m"
+    val totalMin = ms / 60_000L
+    val h = totalMin / 60L
+    val m = totalMin % 60L
+    return when {
+        h > 0 -> "${h}h ${m}m"
+        totalMin > 0 -> "${totalMin}m"
+        else -> "${ms / 1000L}s"
+    }
+}

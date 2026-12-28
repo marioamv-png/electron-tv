@@ -1,6 +1,6 @@
 # Electron TV — Reproductor de Música para Android TV / Smart TV
 
-**Creado por Mario Muñoz — Versión 1.0**
+**Creado por Mario Muñoz — Versión 1.1**
 
 Versión nativa para **Android TV / Google TV / Smart TV** de **Electron**, diseñada para manejarse al 100% con el **control remoto (D-Pad)** desde el sofá y reproducir música almacenada en el TV o en **memorias USB / discos duros externos**.
 

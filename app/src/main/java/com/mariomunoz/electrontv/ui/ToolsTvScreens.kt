@@ -405,9 +405,9 @@ fun SettingsTvScreen(vm: ElectronTvViewModel, palette: TvThemePalette) {
                 .border(1.dp, palette.accent.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
                 .padding(20.dp)
         ) {
-            Text("Electron — Android TV", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Electron TV — Android TV", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(4.dp))
-            Text("Creado por Mario Muñoz · Versión 1.0", color = palette.accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text("Creado por Mario Muñoz · Versión 1.1", color = palette.accent, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Text(
                 "Reproductor de música optimizado para Smart TV con Media3 ExoPlayer, ecualizador hardware, letras sincronizadas LRCLIB y Estudio Mp3tag.",

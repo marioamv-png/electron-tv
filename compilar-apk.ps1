@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
-Write-Host "=== Electron TV v1.0 (Mario Muñoz) — Compilador APK ===" -ForegroundColor Magenta
+Write-Host "=== Electron TV v1.1 (Mario Muñoz) — Compilador APK ===" -ForegroundColor Magenta
 
 # 1. Verificar JDK 17+
 $javaCmd = Get-Command java -ErrorAction SilentlyContinue

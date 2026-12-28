@@ -270,7 +270,7 @@ private fun ElectronTvRoot(
                         Text("Electron", color = palette.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            "TV 1.0",
+                            "TV 1.1",
                             color = palette.accent,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -296,7 +296,7 @@ private fun ElectronTvRoot(
                     }
 
                     Text(
-                        "Mario Muñoz · v1.0",
+                        "Mario Muñoz · v1.1",
                         color = palette.textMuted,
                         fontSize = 11.sp,
                         modifier = Modifier.padding(top = 6.dp, start = 6.dp)
