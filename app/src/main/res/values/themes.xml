@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.ElectronTV" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101217</item>
+        <item name="android:colorPrimary">#FF3E88</item>
+        <item name="android:colorAccent">#3B82F6</item>
+    </style>
+</resources>
