@@ -13,8 +13,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +42,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Person
@@ -49,15 +54,23 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -242,6 +255,10 @@ private fun ElectronTvRoot(
     val statusBanner by vm.statusBanner.collectAsState()
 
     val palette = themeById(settings.themeId)
+    val focusManager = LocalFocusManager.current
+    // Starts collapsed to icon rail whenever a section is selected; expands automatically when D-Pad focuses the rail
+    var railExpanded by remember { mutableStateOf(false) }
+    val railWidth by animateDpAsState(if (railExpanded) 216.dp else 66.dp, label = "railWidth")
 
     Box(
         modifier = Modifier
@@ -250,61 +267,104 @@ private fun ElectronTvRoot(
     ) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
-                // Left VLC-style TV Navigation Rail (100% D-Pad optimized)
+                // Left Auto-Collapsing TV Navigation Rail (icon-only 66dp when content is active; expands to 216dp on left focus)
                 Column(
                     modifier = Modifier
-                        .width(235.dp)
+                        .width(railWidth)
                         .fillMaxHeight()
                         .background(palette.surface)
                         .border(1.dp, palette.border)
-                        .padding(horizontal = 14.dp, vertical = 16.dp)
+                        .onFocusChanged { state ->
+                            if (!state.hasFocus) railExpanded = false
+                        }
+                        .padding(horizontal = if (railExpanded) 12.dp else 8.dp, vertical = 14.dp),
+                    horizontalAlignment = if (railExpanded) Alignment.Start else Alignment.CenterHorizontally
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp)) {
+                    // Brand / Expand toggle button
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = if (railExpanded) Arrangement.Start else Arrangement.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { railExpanded = !railExpanded }
+                            .padding(horizontal = 4.dp, vertical = 6.dp)
+                    ) {
                         Box(
                             modifier = Modifier
-                                .size(14.dp)
+                                .size(16.dp)
                                 .clip(CircleShape)
                                 .background(Brush.linearGradient(listOf(palette.accent, palette.accentSecondary)))
                         )
-                        Spacer(Modifier.width(10.dp))
-                        Text("Electron", color = palette.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            "TV 1.1",
-                            color = palette.accent,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(palette.accent.copy(alpha = 0.18f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-
-                    Spacer(Modifier.height(14.dp))
-
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
-                        items(TvNavDestination.entries) { dest ->
-                            TvActionButton(
-                                text = dest.label,
-                                palette = palette,
-                                icon = navIcon(dest),
-                                selected = activeNav == dest,
-                                modifier = Modifier.fillMaxWidth()
-                            ) { vm.navigate(dest) }
+                        if (railExpanded) {
+                            Spacer(Modifier.width(10.dp))
+                            Text("Electron", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "1.1",
+                                color = palette.accent,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(palette.accent.copy(alpha = 0.18f))
+                                    .padding(horizontal = 5.dp, vertical = 2.dp)
+                            )
                         }
                     }
 
-                    Text(
-                        "Mario Muñoz · v1.1",
-                        color = palette.textMuted,
-                        fontSize = 11.sp,
-                        modifier = Modifier.padding(top = 6.dp, start = 6.dp)
-                    )
+                    Spacer(Modifier.height(12.dp))
+
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalAlignment = if (railExpanded) Alignment.Start else Alignment.CenterHorizontally,
+                        modifier = Modifier.weight(1f).fillMaxWidth()
+                    ) {
+                        items(TvNavDestination.entries) { dest ->
+                            TvNavRailItem(
+                                label = dest.label,
+                                icon = navIcon(dest),
+                                selected = activeNav == dest,
+                                expanded = railExpanded,
+                                palette = palette,
+                                onFocusGained = { railExpanded = true },
+                                onClick = {
+                                    vm.navigate(dest)
+                                    // Immediately collapse rail to icon-only mode so content gets maximum TV screen width
+                                    railExpanded = false
+                                    focusManager.moveFocus(FocusDirection.Right)
+                                }
+                            )
+                        }
+                    }
+
+                    if (railExpanded) {
+                        Text(
+                            "Mario Muñoz · v1.1",
+                            color = palette.textMuted,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            modifier = Modifier.padding(top = 6.dp, start = 4.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.Menu,
+                            contentDescription = "Expandir menú",
+                            tint = palette.textMuted,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .clickable { railExpanded = true }
+                        )
+                    }
                 }
 
-                // Right Main Stage
-                Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                // Right Main Stage (gets full widescreen width when rail is collapsed to icons!)
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .onFocusChanged { if (it.hasFocus) railExpanded = false }
+                ) {
                     when (activeNav) {
                         TvNavDestination.HOME -> HomeTvScreen(vm, palette, onVoiceSearch)
                         TvNavDestination.SEARCH -> SearchTvScreen(vm, palette, onVoiceSearch)
@@ -369,6 +429,64 @@ private fun ElectronTvRoot(
             ) {
                 Text(msg, color = palette.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
+        }
+    }
+}
+
+@Composable
+private fun TvNavRailItem(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    expanded: Boolean,
+    palette: com.mariomunoz.electrontv.ui.TvThemePalette,
+    onFocusGained: () -> Unit,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val bg = when {
+        focused -> palette.accent
+        selected -> palette.accent.copy(alpha = 0.22f)
+        else -> Color.Transparent
+    }
+    val borderColor = when {
+        focused -> Color.White
+        selected -> palette.accent
+        else -> Color.Transparent
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(42.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(bg)
+            .border(BorderStroke(if (focused) 2.dp else 1.dp, borderColor), RoundedCornerShape(10.dp))
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocusGained()
+            }
+            .focusable()
+            .clickable(onClick = onClick)
+            .padding(horizontal = if (expanded) 12.dp else 0.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = if (expanded) Arrangement.Start else Arrangement.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (focused) Color.White else if (selected) palette.accent else palette.textSecondary,
+            modifier = Modifier.size(21.dp)
+        )
+        if (expanded) {
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = label,
+                color = if (focused) Color.White else if (selected) palette.accent else palette.text,
+                fontSize = 14.sp,
+                fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

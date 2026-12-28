@@ -248,10 +248,10 @@ fun ArtistsTvScreen(vm: ElectronTvViewModel, palette: TvThemePalette) {
 
     val totalDurationMs = remember(visibleTracks) { visibleTracks.sumOf { it.durationMs } }
 
-    // Exact 3-column Dopamine / Electron Desktop layout adapted for Android TV D-Pad
+    // Exact 3-column Dopamine / Electron Desktop layout tuned so Songs column always has wide readable titles on Smart TV
     Row(modifier = Modifier.fillMaxSize().background(palette.bg)) {
         // ---- COLUMN 1: ARTISTS ----
-        Column(modifier = Modifier.width(245.dp).fillMaxHeight().background(palette.surface.copy(alpha = 0.55f))) {
+        Column(modifier = Modifier.width(196.dp).fillMaxHeight().background(palette.surface.copy(alpha = 0.55f))) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -321,7 +321,7 @@ fun ArtistsTvScreen(vm: ElectronTvViewModel, palette: TvThemePalette) {
         VerticalDivider(color = palette.border)
 
         // ---- COLUMN 2: ALBUMS (2-column cover grid) ----
-        Column(modifier = Modifier.width(292.dp).fillMaxHeight()) {
+        Column(modifier = Modifier.width(232.dp).fillMaxHeight()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -348,9 +348,9 @@ fun ArtistsTvScreen(vm: ElectronTvViewModel, palette: TvThemePalette) {
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
-                contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                contentPadding = PaddingValues(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(artistAlbums, key = { it.key }) { alb ->
@@ -638,37 +638,37 @@ private fun ArtistSongRowItem(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Spacer(Modifier.width(12.dp))
-        // 5-star rating (matches screenshot)
-        Row(horizontalArrangement = Arrangement.spacedBy(1.dp), verticalAlignment = Alignment.CenterVertically) {
+        Spacer(Modifier.width(8.dp))
+        // 5-star rating (compact so song titles stay wide & readable on TV)
+        Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
             for (star in 1..5) {
                 Icon(
                     imageVector = if (star <= track.rating) Icons.Filled.Star else Icons.Filled.StarBorder,
                     contentDescription = "$star estrellas",
                     tint = if (star <= track.rating) Color(0xFFF59E0B) else palette.textMuted.copy(alpha = 0.5f),
                     modifier = Modifier
-                        .size(15.dp)
+                        .size(13.dp)
                         .clickable { onRate(star) }
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(8.dp))
         // Heart button
         Icon(
             imageVector = if (track.love == 1) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
             contentDescription = "Favorita",
             tint = if (track.love == 1) palette.accent else palette.textMuted.copy(alpha = 0.7f),
             modifier = Modifier
-                .size(16.dp)
+                .size(15.dp)
                 .clickable(onClick = onLove)
         )
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(10.dp))
         // Duration
         Text(
             text = formatMs(track.durationMs),
             color = palette.textMuted,
-            fontSize = 12.5.sp,
-            modifier = Modifier.width(42.dp)
+            fontSize = 12.sp,
+            modifier = Modifier.width(38.dp)
         )
     }
 }
