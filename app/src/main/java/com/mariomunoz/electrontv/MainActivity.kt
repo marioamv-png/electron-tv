@@ -301,7 +301,7 @@ private fun ElectronTvRoot(
                             Text("Electron", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                "1.1",
+                                "1.1.1",
                                 color = palette.accent,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
@@ -340,7 +340,7 @@ private fun ElectronTvRoot(
 
                     if (railExpanded) {
                         Text(
-                            "Mario Muñoz · v1.1",
+                            "Mario Muñoz · v1.1.1",
                             color = palette.textMuted,
                             fontSize = 11.sp,
                             maxLines = 1,
