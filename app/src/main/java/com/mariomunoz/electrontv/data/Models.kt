@@ -70,7 +70,7 @@ data class TvStreamItem(
 
 @Serializable
 data class TvSettings(
-    val themeId: String = "dopamine",
+    val themeId: String = "disney_plus",
     val playbackSpeed: Float = 1.0f,
     val crossfadeEnabled: Boolean = false,
     val crossfadeSeconds: Int = 4,

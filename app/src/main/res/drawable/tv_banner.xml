@@ -4,44 +4,63 @@
     android:height="180dp"
     android:viewportWidth="320"
     android:viewportHeight="180">
-    <!-- Android TV Leanback Home Banner (320x180) -->
+    <!-- Disney+ Midnight Sapphire Android TV Banner -->
     <path android:pathData="M0,0h320v180h-320z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:endX="320"
-                android:endY="180"
-                android:startX="0"
-                android:startY="0"
-                android:type="linear">
-                <item android:color="#11131B" android:offset="0.0" />
-                <item android:color="#1B1F2E" android:offset="0.6" />
-                <item android:color="#26172B" android:offset="1.0" />
+                android:centerX="160"
+                android:centerY="20"
+                android:gradientRadius="260"
+                android:type="radial">
+                <item android:color="#1E3A7A" android:offset="0.0" />
+                <item android:color="#131A2E" android:offset="0.55" />
+                <item android:color="#0B0E18" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Glowing accent circle -->
-    <path android:pathData="M94,46a44,44 0 1,0 0,88a44,44 0 1,0 0,-88z">
+    <!-- Sweeping Disney+ style luminous sapphire-to-white orbital arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M48,100 C78,36 188,24 274,76"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.5">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="274"
+                android:endY="76"
+                android:startX="48"
+                android:startY="100"
+                android:type="linear">
+                <item android:color="#000063E5" android:offset="0.0" />
+                <item android:color="#1F80E0" android:offset="0.45" />
+                <item android:color="#67E8F9" android:offset="0.82" />
+                <item android:color="#FFFFFF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Glowing sapphire circle -->
+    <path android:pathData="M94,48a42,42 0 1,0 0,84a42,42 0 1,0 0,-84z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:endX="138"
-                android:endY="134"
-                android:startX="50"
-                android:startY="46"
+                android:endX="136"
+                android:endY="132"
+                android:startX="52"
+                android:startY="48"
                 android:type="linear">
-                <item android:color="#FF3E88" android:offset="0.0" />
-                <item android:color="#3B82F6" android:offset="1.0" />
+                <item android:color="#0063E5" android:offset="0.0" />
+                <item android:color="#4CC9F0" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
     <!-- Play triangle -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M82,68 L82,112 L119,90 Z" />
-    <!-- Stylized sound wave bars -->
-    <path android:fillColor="#FF3E88" android:pathData="M164,74h8v32h-8z" />
-    <path android:fillColor="#D94FA8" android:pathData="M180,62h8v56h-8z" />
-    <path android:fillColor="#A462D1" android:pathData="M196,52h8v76h-8z" />
-    <path android:fillColor="#6A72EC" android:pathData="M212,66h8v48h-8z" />
-    <path android:fillColor="#3B82F6" android:pathData="M228,78h8v24h-8z" />
-    <path android:fillColor="#60CDFF" android:pathData="M244,84h8v12h-8z" />
+        android:pathData="M82,70 L82,110 L118,90 Z" />
+    <!-- Stylized sapphire-ice sound wave bars -->
+    <path android:fillColor="#0063E5" android:pathData="M164,74h8v32h-8z" />
+    <path android:fillColor="#1F80E0" android:pathData="M180,62h8v56h-8z" />
+    <path android:fillColor="#38BDF8" android:pathData="M196,52h8v76h-8z" />
+    <path android:fillColor="#67E8F9" android:pathData="M212,66h8v48h-8z" />
+    <path android:fillColor="#BAE6FD" android:pathData="M228,78h8v24h-8z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M244,84h8v12h-8z" />
 </vector>

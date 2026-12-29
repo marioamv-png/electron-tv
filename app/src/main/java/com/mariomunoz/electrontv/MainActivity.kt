@@ -79,6 +79,7 @@ import androidx.core.content.ContextCompat
 import com.mariomunoz.electrontv.data.TvNavDestination
 import com.mariomunoz.electrontv.ui.AlbumsTvScreen
 import com.mariomunoz.electrontv.ui.ArtistsTvScreen
+import com.mariomunoz.electrontv.ui.DisneyTvStyle
 import com.mariomunoz.electrontv.ui.EqualizerTvScreen
 import com.mariomunoz.electrontv.ui.FoldersTvScreen
 import com.mariomunoz.electrontv.ui.GenresTvScreen
@@ -263,17 +264,24 @@ private fun ElectronTvRoot(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.bg)
+            .background(
+                if (palette.id == "disney_plus") DisneyTvStyle.BackdropGradient
+                else Brush.radialGradient(listOf(palette.elevated.copy(alpha = 0.55f), palette.bg), radius = 1400f)
+            )
     ) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
-                // Left Auto-Collapsing TV Navigation Rail (icon-only 66dp when content is active; expands to 216dp on left focus)
+                // Disney+ Style Left Auto-Collapsing TV Navigation Rail
                 Column(
                     modifier = Modifier
                         .width(railWidth)
                         .fillMaxHeight()
-                        .background(palette.surface)
-                        .border(1.dp, palette.border)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xF50A0D16), palette.surface.copy(alpha = 0.92f))
+                            )
+                        )
+                        .border(1.dp, Color(0x1CFFFFFF))
                         .onFocusChanged { state ->
                             if (!state.hasFocus) railExpanded = false
                         }
@@ -292,24 +300,15 @@ private fun ElectronTvRoot(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(16.dp)
+                                .size(22.dp)
                                 .clip(CircleShape)
                                 .background(Brush.linearGradient(listOf(palette.accent, palette.accentSecondary)))
+                                .border(1.5.dp, Color.White.copy(alpha = 0.85f), CircleShape)
                         )
                         if (railExpanded) {
                             Spacer(Modifier.width(10.dp))
-                            Text("Electron", color = palette.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                "1.1.1",
-                                color = palette.accent,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(palette.accent.copy(alpha = 0.18f))
-                                    .padding(horizontal = 5.dp, vertical = 2.dp)
-                            )
+                            Text("ELECTRON", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp, maxLines = 1)
+                            Text("+", color = palette.accentSecondary, fontSize = 18.sp, fontWeight = FontWeight.Black)
                         }
                     }
 
@@ -445,19 +444,19 @@ private fun TvNavRailItem(
 ) {
     var focused by remember { mutableStateOf(false) }
     val bg = when {
-        focused -> palette.accent
-        selected -> palette.accent.copy(alpha = 0.22f)
+        focused -> Color(0x33FFFFFF)
+        selected -> palette.accent.copy(alpha = 0.30f)
         else -> Color.Transparent
     }
     val borderColor = when {
-        focused -> Color.White
-        selected -> palette.accent
+        focused -> DisneyTvStyle.FocusWhite
+        selected -> palette.accentSecondary.copy(alpha = 0.7f)
         else -> Color.Transparent
     }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(42.dp)
+            .height(44.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(bg)
             .border(BorderStroke(if (focused) 2.dp else 1.dp, borderColor), RoundedCornerShape(10.dp))
@@ -467,21 +466,31 @@ private fun TvNavRailItem(
             }
             .focusable()
             .clickable(onClick = onClick)
-            .padding(horizontal = if (expanded) 12.dp else 0.dp),
+            .padding(horizontal = if (expanded) 10.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (expanded) Arrangement.Start else Arrangement.Center
     ) {
+        if (selected || focused) {
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height(20.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(if (focused) Color.White else palette.accentSecondary)
+            )
+            Spacer(Modifier.width(6.dp))
+        }
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = if (focused) Color.White else if (selected) palette.accent else palette.textSecondary,
+            tint = if (focused || selected) Color.White else palette.textSecondary,
             modifier = Modifier.size(21.dp)
         )
         if (expanded) {
             Spacer(Modifier.width(12.dp))
             Text(
                 text = label,
-                color = if (focused) Color.White else if (selected) palette.accent else palette.text,
+                color = if (focused || selected) Color.White else palette.text,
                 fontSize = 14.sp,
                 fontWeight = if (focused || selected) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,

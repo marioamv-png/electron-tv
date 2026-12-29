@@ -57,13 +57,37 @@ data class TvThemePalette(
     val elevated: Color,
     val accent: Color,
     val accentSecondary: Color,
-    val text: Color = Color(0xFFF5F7FB),
-    val textSecondary: Color = Color(0xFFB4BCCB),
-    val textMuted: Color = Color(0xFF7A8499),
-    val border: Color = Color(0x22FFFFFF)
+    val text: Color = Color(0xFFF9F9F9),
+    val textSecondary: Color = Color(0xFFC2CADB),
+    val textMuted: Color = Color(0xFF838FA8),
+    val border: Color = Color(0x2EFFFFFF)
 )
 
+object DisneyTvStyle {
+    val FocusWhite = Color(0xFFF9F9F9)
+    val Sapphire = Color(0xFF0063E5)
+    val SkyGlow = Color(0xFF4CC9F0)
+
+    val BackdropGradient = Brush.radialGradient(
+        colors = listOf(Color(0xFF1D2C54), Color(0xFF131724), Color(0xFF0C0F18)),
+        radius = 1500f
+    )
+
+    val HubTileGradient = Brush.verticalGradient(
+        colors = listOf(Color(0xFF28314D), Color(0xFF1A2034))
+    )
+
+    val HubTileFocusedGradient = Brush.verticalGradient(
+        colors = listOf(Color(0xFF1F58B8), Color(0xFF142E66))
+    )
+
+    val HeroLeftScrim = Brush.horizontalGradient(
+        colors = listOf(Color(0xF50E111B), Color(0xCC0E111B), Color(0x380E111B))
+    )
+}
+
 val TV_THEMES = listOf(
+    TvThemePalette("disney_plus", "Disney+ Sapphire", Color(0xFF0E111B), Color(0xFF181E30), Color(0xFF232B42), Color(0xFF0063E5), Color(0xFF4CC9F0)),
     TvThemePalette("dopamine", "Dopamine", Color(0xFF101217), Color(0xFF161922), Color(0xFF202534), Color(0xFFFF3E88), Color(0xFF3B82F6)),
     TvThemePalette("zune", "Zune", Color(0xFF131010), Color(0xFF1C1717), Color(0xFF292121), Color(0xFFF97316), Color(0xFFEC4899)),
     TvThemePalette("beats", "Beats", Color(0xFF0D0D0F), Color(0xFF151518), Color(0xFF222229), Color(0xFFEF4444), Color(0xFFF43F5E)),
@@ -89,20 +113,29 @@ fun TvActionButton(
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (focused) 1.05f else 1f, label = "btnScale")
     val bgColor = when {
-        focused && primary -> palette.accent
-        focused -> palette.elevated
-        primary -> palette.accent.copy(alpha = 0.88f)
-        selected -> palette.accent.copy(alpha = 0.22f)
-        else -> palette.elevated
+        focused -> DisneyTvStyle.FocusWhite
+        primary -> palette.accent
+        selected -> palette.accent.copy(alpha = 0.28f)
+        else -> palette.elevated.copy(alpha = 0.86f)
     }
-    val borderColor = if (focused) Color.White else if (selected) palette.accent else palette.border
+    val fgColor = when {
+        focused -> palette.bg
+        primary -> Color.White
+        selected -> palette.accentSecondary
+        else -> palette.text
+    }
+    val borderColor = when {
+        focused -> DisneyTvStyle.FocusWhite
+        selected -> palette.accentSecondary.copy(alpha = 0.8f)
+        else -> Color(0x38FFFFFF)
+    }
 
     Row(
         modifier = modifier
             .scale(scale)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(bgColor)
-            .border(BorderStroke(if (focused) 2.dp else 1.dp, borderColor), RoundedCornerShape(10.dp))
+            .border(BorderStroke(if (focused) 2.5.dp else 1.dp, borderColor), RoundedCornerShape(8.dp))
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .clickable(onClick = onClick)
@@ -114,7 +147,7 @@ fun TvActionButton(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (primary || focused) Color.White else if (selected) palette.accent else palette.textSecondary,
+                tint = fgColor,
                 modifier = Modifier.size(18.dp)
             )
             if (text.isNotEmpty()) Spacer(Modifier.width(8.dp))
@@ -122,9 +155,9 @@ fun TvActionButton(
         if (text.isNotEmpty()) {
             Text(
                 text = text,
-                color = if (primary || focused) Color.White else if (selected) palette.accent else palette.text,
+                color = fgColor,
                 fontSize = 14.sp,
-                fontWeight = if (primary || focused || selected) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = if (primary || focused || selected) FontWeight.Bold else FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -137,7 +170,7 @@ fun TvAlbumArt(
     uri: String?,
     palette: TvThemePalette,
     size: Dp,
-    cornerRadius: Dp = 12.dp,
+    cornerRadius: Dp = 10.dp,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -153,7 +186,7 @@ fun TvAlbumArt(
         Icon(
             imageVector = Icons.Filled.Album,
             contentDescription = null,
-            tint = palette.textMuted.copy(alpha = 0.5f),
+            tint = palette.accentSecondary.copy(alpha = 0.45f),
             modifier = Modifier.size(size * 0.42f)
         )
         if (!uri.isNullOrBlank()) {
@@ -180,9 +213,9 @@ fun TvTrackRow(
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (focused) 1.015f else 1f, label = "rowScale")
     val bg = when {
-        focused -> palette.accent.copy(alpha = 0.28f)
-        isCurrent -> palette.accent.copy(alpha = 0.16f)
-        else -> palette.surface.copy(alpha = 0.7f)
+        focused -> palette.elevated
+        isCurrent -> palette.accent.copy(alpha = 0.22f)
+        else -> palette.surface.copy(alpha = 0.85f)
     }
 
     Row(
@@ -192,8 +225,8 @@ fun TvTrackRow(
             .clip(RoundedCornerShape(10.dp))
             .background(bg)
             .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = if (focused) palette.accent else Color.Transparent,
+                width = if (focused) 2.5.dp else 1.dp,
+                color = if (focused) DisneyTvStyle.FocusWhite else if (isCurrent) palette.accentSecondary.copy(alpha = 0.6f) else palette.border,
                 shape = RoundedCornerShape(10.dp)
             )
             .onFocusChanged { focused = it.isFocused }
@@ -204,11 +237,11 @@ fun TvTrackRow(
     ) {
         Box(modifier = Modifier.width(34.dp), contentAlignment = Alignment.Center) {
             if (isCurrent && isPlaying) {
-                Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = palette.accent, modifier = Modifier.size(20.dp))
+                Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = palette.accentSecondary, modifier = Modifier.size(20.dp))
             } else {
                 Text(
                     text = "${if (track.trackNumber > 0) track.trackNumber else index + 1}",
-                    color = if (isCurrent) palette.accent else palette.textMuted,
+                    color = if (isCurrent) palette.accentSecondary else palette.textMuted,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -246,7 +279,7 @@ fun TvTrackRow(
             Icon(
                 imageVector = if (track.love == 1) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                 contentDescription = "Favorita",
-                tint = if (track.love == 1) palette.accent else palette.textMuted,
+                tint = if (track.love == 1) palette.accentSecondary else palette.textMuted,
                 modifier = Modifier
                     .size(20.dp)
                     .clickable(onClick = onLoveClick)
@@ -255,12 +288,13 @@ fun TvTrackRow(
         }
         Text(
             text = track.codec,
-            color = palette.textMuted,
+            color = palette.accentSecondary,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .clip(RoundedCornerShape(6.dp))
-                .background(palette.elevated)
+                .background(palette.bg.copy(alpha = 0.7f))
+                .border(1.dp, palette.border, RoundedCornerShape(6.dp))
                 .padding(horizontal = 7.dp, vertical = 3.dp)
         )
         Spacer(Modifier.width(14.dp))
